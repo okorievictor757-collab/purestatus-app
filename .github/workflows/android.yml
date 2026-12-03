@@ -24,20 +24,24 @@ jobs:
         with:
           packages: "platform-tools platforms;android-34 build-tools;34.0.0"
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
-
-      - name: Generate wrapper if missing & build debug APK
-        working-directory: PureStatus
+      - name: Locate project & build debug APK
         run: |
+          PROJECT_DIR="."
+          if [ -d "PureStatus/app" ]; then
+            PROJECT_DIR="PureStatus"
+          elif [ -d "PureStatus/PureStatus/app" ]; then
+            PROJECT_DIR="PureStatus/PureStatus"
+          fi
+          echo "Using project directory: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
           if [ ! -f ./gradlew ]; then
             gradle wrapper --gradle-version 8.7 --distribution-type bin
           fi
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Upload APK artifact
+      - name: Find and upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: PureStatus-debug-apk
-          path: PureStatus/app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
